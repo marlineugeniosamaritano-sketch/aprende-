@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aventura del Lenguaje</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(#6ec6ff,#b2ebf2);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+background:white;
+width:700px;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 20px rgba(0,0,0,0.3);
+text-align:center;
+}
+
+button{
+padding:12px 20px;
+margin:8px;
+border:none;
+border-radius:10px;
+background:#ff7043;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#ff5722;
+}
+
+.opcion{
+background:#fff3e0;
+padding:12px;
+margin:10px;
+border-radius:10px;
+cursor:pointer;
+border:2px solid #ffd180;
+}
+
+.opcion:hover{
+background:#ffe0b2;
+}
+
+.correcto{
+background:#66bb6a !important;
+color:white;
+}
+
+.incorrecto{
+background:#ef5350 !important;
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="inicio">
+
+<h1>📚 Aventura del Lenguaje</h1>
+<p>Juego educativo de Comunicación</p>
+
+<button onclick="mostrarAyuda()">¿En qué ayuda el juego?</button>
+<button onclick="mostrarInstrucciones()">Instrucciones</button>
+
+<h3>Selecciona nivel</h3>
+
+<button onclick="iniciarJuego('facil')">Fácil</button>
+<button onclick="iniciarJuego('normal')">Normal</button>
+<button onclick="iniciarJuego('dificil')">Difícil</button>
+
+</div>
+
+<div id="ayuda" style="display:none">
+<h2>¿En qué ayuda el juego?</h2>
+<p>
+Este juego ayuda a mejorar la lectura, escritura
+y comprensión del lenguaje.
+</p>
+<button onclick="volverInicio()">Volver</button>
+</div>
+
+<div id="instrucciones" style="display:none">
+<h2>Instrucciones</h2>
+<p>
+Lee cada pregunta y selecciona la respuesta correcta.
+</p>
+<button onclick="volverInicio()">Volver</button>
+</div>
+
+<div id="juego" style="display:none">
+
+<h3 id="contador"></h3>
+
+<h2 id="pregunta"></h2>
+
+<div id="opciones"></div>
+
+<p id="mensaje"></p>
+
+<p>Puntaje: <span id="puntaje">0</span></p>
+
+</div>
+
+<div id="final" style="display:none">
+
+<h2>🎉 Juego terminado</h2>
+
+<p>Tu puntaje:</p>
+
+<h1 id="puntajeFinal"></h1>
+
+<button onclick="location.reload()">Jugar otra vez</button>
+
+</div>
+
+</div>
+
+<script>
+
+let nivel=""
+let indice=0
+let puntajeTotal=0
+
+const preguntas={
+
+facil:[
+{p:"¿Cuál palabra nombra una cosa?",o:["Libro","Correr","Rápido"],r:0},
+{p:"¿Cuál palabra está bien escrita?",o:["Amigo","Amijo","Hamigo"],r:0},
+{p:"¿Cuál es el plural de casa?",o:["Casas","Casa","Casaz"],r:0},
+{p:"¿Qué palabra es un animal?",o:["Caballo","Mesa","Silla"],r:0},
+{p:"¿Cuál palabra indica acción?",o:["Cantar","Mesa","Rojo"],r:0},
+{p:"¿Qué palabra describe un color?",o:["Azul","Correr","Libro"],r:0},
+{p:"¿Cuál es el plural de niño?",o:["Niños","Niño","Niñoss"],r:0},
+{p:"¿Qué palabra es una persona?",o:["Doctor","Mesa","Libro"],r:0},
+{p:"¿Cuál palabra está bien escrita?",o:["Ventana","Bentana","Ventanna"],r:0},
+{p:"¿Qué palabra describe tamaño?",o:["Pequeño","Correr","Casa"],r:0},
+{p:"¿Cuál es el plural de lápiz?",o:["Lápices","Lápizs","Lápizes"],r:0},
+{p:"¿Qué palabra indica movimiento?",o:["Saltar","Rojo","Mesa"],r:0},
+{p:"¿Cuál palabra es un objeto?",o:["Silla","Correr","Rápido"],r:0},
+{p:"¿Qué palabra representa un lugar?",o:["Escuela","Correr","Rojo"],r:0},
+{p:"¿Cuál palabra está bien escrita?",o:["Puerta","Puerte","Puerrta"],r:0},
+{p:"¿Cuál es el plural de flor?",o:["Flores","Flor","Florres"],r:0},
+{p:"¿Qué palabra es un animal?",o:["Conejo","Mesa","Libro"],r:0}
+],
+
+normal:[
+{p:"¿Qué es un sustantivo?",o:["Nombre de personas o cosas","Una acción","Un color"],r:0},
+{p:"¿Qué es un verbo?",o:["Una acción","Un objeto","Un lugar"],r:0},
+{p:"¿Qué palabra es un adjetivo?",o:["Bonito","Correr","Mesa"],r:0},
+{p:"¿Qué signo usamos al final de una pregunta?",o:["?","!","."],r:0},
+{p:"¿Qué palabra es un verbo?",o:["Leer","Libro","Rojo"],r:0},
+{p:"¿Qué palabra describe algo?",o:["Grande","Correr","Mesa"],r:0},
+{p:"¿Qué palabra es un sustantivo?",o:["Ciudad","Correr","Rápido"],r:0},
+{p:"¿Cuál palabra indica tiempo?",o:["Hoy","Mesa","Rojo"],r:0},
+{p:"¿Qué palabra es un pronombre?",o:["Ella","Mesa","Libro"],r:0},
+{p:"¿Cuál palabra está bien escrita?",o:["Computadora","Conputadora","Computadorra"],r:0},
+{p:"¿Qué palabra es un adjetivo?",o:["Largo","Correr","Mesa"],r:0},
+{p:"¿Qué palabra es un verbo?",o:["Escribir","Mesa","Azul"],r:0},
+{p:"¿Qué palabra es un sustantivo?",o:["Parque","Correr","Grande"],r:0},
+{p:"¿Qué palabra indica lugar?",o:["Plaza","Correr","Rápido"],r:0},
+{p:"¿Qué palabra describe una emoción?",o:["Triste","Correr","Mesa"],r:0},
+{p:"¿Qué palabra es un verbo?",o:["Pensar","Mesa","Libro"],r:0},
+{p:"¿Qué palabra describe temperatura?",o:["Caliente","Correr","Libro"],r:0}
+],
+
+dificil:[
+{p:"¿Qué es una leyenda?",o:["Historia tradicional","Un número","Una letra"],r:0},
+{p:"¿Qué es una fábula?",o:["Historia con moraleja","Un poema","Un diccionario"],r:0},
+{p:"¿Qué es una rima?",o:["Palabras que suenan parecido","Un número","Un objeto"],r:0},
+{p:"¿Qué es un poema?",o:["Texto en versos","Un cuento largo","Un periódico"],r:0},
+{p:"¿Qué autor peruano escribió muchos poemas?",o:["César Vallejo","Shakespeare","Cervantes"],r:0},
+{p:"¿Qué es una metáfora?",o:["Comparación sin usar 'como'","Un verbo","Un sustantivo"],r:0},
+{p:"¿Qué figura literaria exagera algo?",o:["Hipérbole","Adjetivo","Pronombre"],r:0},
+{p:"¿Qué palabra es un adverbio?",o:["Rápidamente","Casa","Libro"],r:0},
+{p:"¿Qué palabra es un verbo?",o:["Analizar","Mesa","Rojo"],r:0},
+{p:"¿Qué palabra es un sustantivo?",o:["Montaña","Correr","Rápido"],r:0},
+{p:"¿Qué palabra indica tiempo?",o:["Ayer","Mesa","Azul"],r:0},
+{p:"¿Qué palabra indica lugar?",o:["Aquí","Mesa","Rojo"],r:0},
+{p:"¿Qué palabra es un pronombre?",o:["Nosotros","Mesa","Libro"],r:0},
+{p:"¿Qué palabra es un adjetivo?",o:["Inteligente","Correr","Mesa"],r:0},
+{p:"¿Qué palabra es un verbo?",o:["Imaginar","Libro","Azul"],r:0},
+{p:"¿Qué palabra es un sustantivo?",o:["Universo","Correr","Grande"],r:0}
+]
+
+}
+
+function iniciarJuego(n){
+nivel=n
+indice=0
+puntajeTotal=0
+inicio.style.display="none"
+juego.style.display="block"
+mostrarPregunta()
+}
+
+function mostrarPregunta(){
+
+let p=preguntas[nivel][indice]
+
+contador.innerText="Pregunta "+(indice+1)+" / "+preguntas[nivel].length
+pregunta.innerText=p.p
+
+let opcionesMezcladas=p.o.map((texto,i)=>({texto:texto,correcta:i===p.r}))
+opcionesMezcladas.sort(()=>Math.random()-0.5)
+
+let html=""
+
+opcionesMezcladas.forEach(op=>{
+html+=`<div class="opcion" onclick="verificar(this,${op.correcta})">${op.texto}</div>`
+})
+
+opciones.innerHTML=html
+
+}
+
+function verificar(elem,correcta){
+
+if(correcta){
+elem.classList.add("correcto")
+mensaje.innerText="✅ Correcto"
+puntajeTotal+=10
+puntaje.innerText=puntajeTotal
+}else{
+elem.classList.add("incorrecto")
+mensaje.innerText="❌ Incorrecto"
+}
+
+// pasa automáticamente
+setTimeout(siguientePregunta,1000)
+
+}
+
+function siguientePregunta(){
+
+indice++
+
+if(indice<preguntas[nivel].length){
+mostrarPregunta()
+mensaje.innerText=""
+}else{
+juego.style.display="none"
+final.style.display="block"
+puntajeFinal.innerText=puntajeTotal
+}
+
+}
+
+function mostrarAyuda(){
+inicio.style.display="none"
+ayuda.style.display="block"
+}
+
+function mostrarInstrucciones(){
+inicio.style.display="none"
+instrucciones.style.display="block"
+}
+
+function volverInicio(){
+inicio.style.display="block"
+ayuda.style.display="none"
+instrucciones.style.display="none"
+}
+
+</script>
+
+</body>
+</html>
